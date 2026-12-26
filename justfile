@@ -7,6 +7,7 @@ build:
     cp -rf target/debug/mt ~/bin/mt
     cp -rf target/debug/jarviz ~/bin/jarviz
     cp -rf target/debug/gav ~/bin/gav
+    cp -rf target/debug/jaz ~/bin/jaz
 
 release:
     cargo build --release
@@ -16,6 +17,7 @@ release:
     cp -rf target/release/mt ~/.cargo/bin/mt
     cp -rf target/release/jarviz ~/.cargo/bin/jarviz
     cp -rf target/release/gav ~/.cargo/bin/gav
+    cp -rf target/release/jaz ~/.cargo/bin/jaz
 
 release-jbang:
    cargo build --bin jbang --release
@@ -180,3 +182,11 @@ jarviz-entries-find:
 # jarviz services list
 jarviz-services-list:
     cargo run --bin jarviz -- services list --output-format=csv --file=$HOME/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar
+
+# jaz help
+jaz-help:
+    JAZ_HELP=1 cargo run --bin jaz
+
+# display the java command with JVM tuning, exit code is 1
+jaz-dry-run:
+    -JAZ_DRY_RUN=1 cargo run --bin jaz -- -jar app.jar

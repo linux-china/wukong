@@ -1,6 +1,9 @@
 # Unreleased
 
-Nothing Yet!
+* jaz: JVM tuning(heap size and GC) from container/VM resources, compatible with [Azure Command Launcher for Java](https://learn.microsoft.com/en-us/java/jaz/overview)
+* jaz: add `JAZ_HELP`, `JAZ_PRINT_VERSION`, `JAZ_DRY_RUN`, `JAZ_BYPASS`, `JAZ_IGNORE_USER_TUNING` support
+* jaz: use `$JAVA_HOME/bin/java` first, then `java` from `PATH`
+* jaz: replace the process with `java` on Linux/macOS to relay signals and exit code
 
 # Version 0.3.5 (2026-09-27)
 

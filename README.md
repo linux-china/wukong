@@ -17,6 +17,7 @@ Wukong is a Java toolchain written with Rust.
 - JAR file analyzer: artifact analyzer `~/.cargo/bin/jarviz --help`
 - Maven Toolchains: `~/.cargo/bin/mt --help`
 - jenv-rs: `~/.cargo/bin/jenv --help`
+- jaz: launch Java with JVM tuning `~/.cargo/bin/jaz -jar app.jar`
 
 # Java Toolchains
 
@@ -86,18 +87,41 @@ Examples:
 
 # jaz
 
-jaz: a lightweight utility that simplifies how Java developers run their applications on JDK 17+.
+`jaz` is a drop-in replacement for `java` that tunes the JVM for the current container or virtual machine, compatible
+with [Azure Command Launcher for Java](https://learn.microsoft.com/en-us/java/jaz/overview):
+replace `java -jar app.jar` with `jaz -jar app.jar`.
 
-Detected variables:
-
-- JAVA_HOME
-- JAVA_VERSION
-- JAVA_VENDOR
-- JAVA_OPTIONS
-
-Features:
-
+- All arguments are passed to `$JAVA_HOME/bin/java`, or to `java` from `PATH`.
+- Memory and CPU limits are detected from cgroup v1/v2. Tuning is for Linux only: on other systems `jaz` just launches
+  `java`.
+- On Linux and macOS `java` replaces the `jaz` process, so signals, stdin/stdout/stderr and the exit code are untouched.
 - `.env` support with dotenvx
+
+`jaz` is configured with environment variables:
+
+| Variable                   | Description                                                                     |
+|----------------------------|---------------------------------------------------------------------------------|
+| `JAZ_HELP=1`               | Print the help and exit with code `0`                                           |
+| `JAZ_PRINT_VERSION=1`      | Print the version and exit with code `0`                                        |
+| `JAZ_DRY_RUN=1`            | Print the `java` command without running it and exit with code `1`              |
+| `JAZ_BYPASS=1`             | Launch `java` without any tuning                                                |
+| `JAZ_IGNORE_USER_TUNING=1` | Tune the JVM even if there are tuning flags from the user, which are overridden |
+| `JAZ_EXIT_WITHOUT_FLUSH=1` | Accepted for compatibility, without effect: this `jaz` has no telemetry         |
+
+### JVM tuning
+
+By default, `jaz` adds nothing if there is already a tuning flag (`-X*`, `-XX*`) on the command line, in an @argfile, or
+in `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`. `-Xlog:*`, `-XX:ErrorFile`, `-XX:*HeapDump*` and
+`-XX:+*OnOutOfMemoryError` are [not tuning flags](https://learn.microsoft.com/en-us/java/jaz/faq).
+
+Microsoft doesn't publish the flags chosen by Azure jaz, so they may differ from the flags below, which are based on its
+[guidance for Java in containers](https://learn.microsoft.com/en-us/azure/developer/java/containers/overview):
+
+| Flag   | Value                                                                                             |
+|--------|---------------------------------------------------------------------------------------------------|
+| `-Xmx` | 75% of the memory, or down to 50% in small containers to leave 256 MB for non-heap memory         |
+| `-Xms` | Same as `-Xmx` if there is a container memory limit                                               |
+| GC     | `SerialGC` for 1 CPU, `ParallelGC` for 2+ CPUs and a heap up to 4 GB, `G1GC` for a heap over 4 GB |
 
 Roadmap
 
